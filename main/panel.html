@@ -1,0 +1,57 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cubo</title>
+<style>
+body{margin:0 auto;background:#000;color:#eee;font:16px/1.5 system-ui;padding:1.25rem;max-width:34rem}
+header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}h1{font-size:1.4rem;margin:0}header p{margin:0;color:#b5b5b5}
+.logo{flex:none}
+fieldset{border:0;padding:0;margin:.8rem 0}legend{padding:0;font-weight:600}#apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 1rem}section{border-top:1px solid #333;padding:1rem 0}h2{font-size:1.05rem;margin:0 0 .6rem}
+label{display:block;margin:.6rem 0}.line{display:flex;gap:1rem;flex-wrap:wrap}.line label{flex:1;min-width:8rem}
+input,select,button{font:inherit;color:inherit}input:not([type=range]):not([type=checkbox]),select{width:100%;box-sizing:border-box;background:#1c1c1e;border:1px solid #555;border-radius:8px;padding:.55rem .7rem}
+input[type=range]{width:100%;accent-color:#5fe37a}input[type=checkbox]{accent-color:#5fe37a;margin-right:.5rem}
+button{background:#5fe37a;color:#000;border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;margin:.3rem .5rem .3rem 0}button.s{background:#2c2c2e;color:#eee}button:disabled{opacity:.5}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;margin:0}dt{color:#b5b5b5}dd{margin:0;overflow-wrap:anywhere}
+.h{color:#b5b5b5;margin:.3rem 0}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#msg{position:sticky;bottom:0;background:#000;margin:0;padding:.6rem 0;min-height:1.5em}
+</style>
+<header><svg class="logo" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path fill="#5fe37a" fill-opacity=".28" stroke="#5fe37a" d="M6 40 16 8h28L34 40z"/><path d="M6 16h28v24H6zM6 16 16 8h28L34 16M44 8v24L34 40"/><path stroke-opacity=".45" d="M16 8v24h28M16 32 6 40"/></svg><div><h1>Cubo</h1><p id="sub">Carregando...</p></div></header>
+<section><h2>Tela</h2><label>Brilho <output id="ob"></output><input type="range" id="brilho" min="1" max="100"></label>
+<label><input type="checkbox" id="noite">Modo noturno: escurece a tela</label>
+<div class="line"><label>Das<select id="de"></select></label><label>Às<select id="ate"></select></label></div>
+<label>Brilho à noite <output id="on"></output><input type="range" id="noite_brilho" min="1" max="100"></label>
+<label>Fuso horário<select id="fuso"></select></label><button class="s" id="next">Próxima tela</button></section>
+<section><h2>iPhone</h2><p class="h">Estado: <span id="iphone"></span>. Para ligar, segure o topo do cubo no aquário e, no iPhone, abra Ajustes, Bluetooth, Cubo. No aquário, um toque dá comida aos peixes e dois abrem os avisos.</p><label>Cada aviso fica na tela por<select id="tempo"><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="240">4 minutos</option><option value="0">Até eu tocar no cubo</option></select></label>
+<label><input type="checkbox" id="textos">Mostrar o texto dos avisos</label>
+<fieldset><legend>Apps que aparecem</legend><div id="apps"></div><p class="h" id="noapps">A lista se completa conforme os apps mandam avisos.</p></fieldset>
+<label><input type="checkbox" id="novos">Apps novos aparecem sozinhos</label><button class="s" id="forget">Esquecer iPhone</button></section>
+<section><h2>Música do Mac</h2><p class="h">Estado: <span id="musica"></span>. Mostra a capa do que toca no app Música e controla por toque: um pausa, dois avançam, três voltam. Não precisa de programa no Mac.</p><label><input type="checkbox" id="letras">Mostrar a letra da música (envia título, artista e duração ao lrclib.net)</label><button class="s" id="mlink">Ligar ao app Música</button><button class="s" id="mforget">Esquecer</button></section>
+<section><h2>Wi-Fi</h2><p class="h">A rede nova fica guardada junto com a atual. Vai trocar a senha do roteador? Salve a nova aqui antes: o cubo muda sozinho.</p>
+<form id="fw"><label>Rede<input id="ssid" maxlength="32" list="nets" required autocapitalize="none"></label><datalist id="nets"></datalist><label>Senha<input id="pass" type="password" maxlength="63" autocomplete="off"></label><button>Salvar rede</button><button type="button" class="s" id="scan">Procurar redes</button></form></section>
+<section><h2>Senha deste painel</h2><form id="fk"><label>Nova senha<input id="k1" type="password" minlength="8" maxlength="40" required autocomplete="new-password"></label><label>Repita<input id="k2" type="password" required autocomplete="new-password"></label><button>Trocar senha</button></form><p class="h">Todos os navegadores precisarão entrar de novo. A rede de configuração mantém a senha que aparece na tela.</p></section>
+<section><h2>Sistema</h2><dl id="info"></dl><label>Atualizar com arquivo .bin<input type="file" id="bin" accept=".bin"></label><button id="up">Atualizar</button><button class="s" id="boot">Reiniciar</button><button class="s" id="out">Sair</button></section>
+<p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;let busy=0;
+async function post(u,body){try{const r=await fetch(u,{method:'POST',headers:{'X-Cubo':'1'},body});if(r.status===401){location.reload();return false}const t=await r.text();say(r.ok?t+'.':'Não deu: '+t);return r.ok}catch(e){say('O cubo não respondeu.');return false}}
+for(let h=0;h<24;h++)for(const i of['de','ate'])$(i).add(new Option(String(h).padStart(2,'0')+':00',h));
+const F=['brilho','noite_brilho','de','ate','fuso','tempo'],lab=()=>{$('ob').textContent=$('brilho').value+'%';$('on').textContent=$('noite_brilho').value+'%'};
+const save=()=>post('/api/set',F.map(i=>i+'='+$(i).value).concat(['noite','textos','novos','letras'].map(i=>i+'='+ +$(i).checked)).join('&'));
+for(const i of[...F,'noite','textos','novos','letras'])$(i).onchange=save;$('brilho').oninput=$('noite_brilho').oninput=lab;
+function rows(o){$('info').replaceChildren(...Object.entries(o).flatMap(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;return[a,b]}))}
+async function load(first){try{const r=await fetch('/api/state');if(r.status===401){location.reload();return}if(!r.ok)throw 0;const s=await r.json();
+ $('sub').textContent=s.rede+(s.hora?', '+s.hora:'');
+ $('iphone').textContent=s.iphone;$('musica').textContent=s.musica;
+ if(first){s.fusos.forEach((f,i)=>$('fuso').add(new Option(f,i)));for(const i of F)$(i).value=s[i];$('noite').checked=!!s.noite;$('textos').checked=!!s.textos;$('novos').checked=!!s.novos;$('letras').checked=!!s.letras;$('ssid').value=s.rede;lab()}
+ const h=Math.floor(s.ligado/3600),m=Math.floor(s.ligado/60)%60;
+ rows({'Endereço':s.ip,'Sinal':s.sinal+' dBm','Ligado há':(h?h+' h ':'')+m+' min','Memória livre':Math.round(s.memoria/1024)+' KB (mínimo '+Math.round(s.minima/1024)+' KB)','Quadros por segundo':s.quadros,'Tela':s.tela==='ESP_OK'?'sem erros':s.tela,'Versão':s.versao+(s.confirmado?'':' (em teste)')})}catch(e){$('sub').textContent='Sem resposta do cubo'}}
+let seen='';async function apps(){try{const t=await(await fetch('/api/apps')).text();if(t===seen)return;seen=t;
+ $('apps').replaceChildren(...JSON.parse(t).sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!a.ativo;i.onchange=async()=>{if(!await post('/api/app',a.id+'\n'+ +i.checked))i.checked=!i.checked;seen=''};l.append(i,a.nome);return l}))}catch(e){}}
+$('next').onclick=()=>post('/next').then(k=>k&&say(''));
+$('forget').onclick=()=>post('/api/phone','esquecer').then(k=>k&&say('iPhone esquecido. No iPhone, remova o Cubo em Ajustes, Bluetooth.'));
+$('mlink').onclick=()=>post('/api/player','ligar').then(k=>k&&say('No Mac, abra o Música, clique em Cubo na barra lateral e digite o código que aparece no cubo.'));
+$('mforget').onclick=()=>post('/api/player','esquecer').then(k=>k&&say('Mac esquecido.'));
+$('scan').onclick=async e=>{e.target.disabled=true;say('Procurando redes...');try{const r=await(await fetch('/api/scan')).json();$('nets').replaceChildren(...r.map(x=>new Option(x.nome)));say(r.length+' redes encontradas. Escolha no campo Rede.')}catch(x){say('A busca falhou.')}e.target.disabled=false};
+$('fw').onsubmit=async e=>{e.preventDefault();if(await post('/api/wifi',$('ssid').value+'\n'+$('pass').value)){$('pass').value='';say('Rede guardada. O cubo passa para ela quando a atual sair do ar.')}};
+$('fk').onsubmit=async e=>{e.preventDefault();if($('k1').value!==$('k2').value){say('As duas senhas são diferentes.');return}if(await post('/api/key',$('k1').value)){$('fk').reset();say('Senha trocada. Entre com a nova.');setTimeout(()=>location.reload(),1500)}};
+$('up').onclick=async()=>{const f=$('bin').files[0];if(!f){say('Escolha o arquivo primeiro.');return}busy=1;say('Enviando. Não desligue o cubo.');await post('/update',f);busy=0};
+$('boot').onclick=()=>post('/reboot');$('out').onclick=()=>post('/api/logout').then(()=>location.reload());
+load(1);apps();setInterval(()=>{if(busy||document.hidden)return;load(0);if(!document.activeElement.closest('#apps'))apps()},5000);
+</script></html>

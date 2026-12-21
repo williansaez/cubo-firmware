@@ -1,0 +1,9 @@
+main/secret.h
+main/assets.h
+build/
+sdkconfig
+*.log
+obras/
+originais/
+.DS_Store
+env.log

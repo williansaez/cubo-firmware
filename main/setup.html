@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configurar o cubo</title>
+<style>
+body{margin:0;background:#000;color:#eee;font:17px/1.45 system-ui;padding:1.5rem;max-width:26rem;margin:auto}
+h1{font-size:1.5rem;margin:.5rem 0}p{color:#b5b5b5;margin:.4rem 0 1rem}
+button,input{font:inherit;border-radius:10px;width:100%;box-sizing:border-box;padding:.8rem 1rem}
+button{border:0;background:#5fe37a;color:#000;font-weight:600}button.n{background:#1c1c1e;color:#eee;font-weight:400;text-align:left;margin-bottom:.5rem;display:flex;justify-content:space-between;gap:1rem}button.n span:first-child{overflow:hidden;text-overflow:ellipsis}
+button.l{background:none;color:#5fe37a;font-weight:400}input{background:#1c1c1e;color:#fff;border:1px solid #555;margin:.3rem 0 1rem}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+</style>
+<h1 id="t">Qual é o seu Wi-Fi?</h1><p id="m" role="status">Procurando redes...</p>
+<div id="list"></div><button class="l" id="again" hidden>Procurar de novo</button><button class="l" id="other" hidden>Minha rede não aparece</button>
+<form id="f" hidden><label id="nl">Nome da rede<input id="n" maxlength="32" autocapitalize="none" autocorrect="off"></label><label id="pl">Senha<input id="p" type="password" maxlength="63" autocomplete="off"></label>
+<label><input id="see" type="checkbox" style="width:auto;margin:0 .5rem 1rem 0">Mostrar senha</label><button>Conectar</button><button type="button" class="l" id="back">Voltar</button></form>
+<script>
+const $=i=>document.getElementById(i),say=x=>$('m').textContent=x,show=(...a)=>['list','again','other','f'].forEach(i=>$(i).hidden=!a.includes(i));
+async function scan(){show();$('t').textContent='Qual é o seu Wi-Fi?';say('Procurando redes...');let r=[];
+ for(let i=0;i<3&&!r.length;i++)try{r=await(await fetch('/api/scan')).json()}catch(e){await new Promise(k=>setTimeout(k,1500))}
+ $('list').replaceChildren(...r.map(x=>{const b=document.createElement('button'),a=document.createElement('span'),s=document.createElement('span');b.className='n';a.textContent=x.nome;s.textContent=x.sinal>-60?'forte':x.sinal>-75?'médio':'fraco';b.append(a,s);b.onclick=()=>pick(x.nome,x.aberta);return b}));
+ say(r.length?'O cubo só usa redes de 2,4 GHz.':'Nenhuma rede encontrada.');show('list','again','other')}
+function pick(n,open){show('f');$('t').textContent=n||'Outra rede';say(open?'Esta rede não tem senha.':'Digite a senha da rede.');$('n').value=n;$('nl').hidden=!!n;$('pl').hidden=!!open;$('p').value='';(n?$('p'):$('n')).focus()}
+$('again').onclick=$('back').onclick=scan;$('other').onclick=()=>pick('',0);$('see').onchange=e=>$('p').type=e.target.checked?'text':'password';
+$('f').onsubmit=async e=>{e.preventDefault();
+ try{const r=await fetch('/api/wifi',{method:'POST',headers:{'X-Cubo':'1'},body:$('n').value+'\n'+$('p').value});if(!r.ok){say('Confira o nome e a senha. A senha tem pelo menos 8 caracteres.');return}}catch(x){}
+ show();$('t').textContent='Conectando...';say('Pode levar meio minuto. Olhe também para o cubo.');
+ for(let i=0;i<30;i++){await new Promise(k=>setTimeout(k,1500));try{const s=await(await fetch('/api/progress')).json();
+  if(s.ligado){$('t').textContent='Pronto!';say('O cubo está no Wi-Fi. Volte para a sua rede e abra http://'+s.ip+' para ajustar o resto.');return}
+  if(s.falhou&&!s.tentando){$('t').textContent='Não conectou';say('Confira a senha e tente de novo.');show('f');return}}catch(x){}}
+ $('t').textContent='Olhe para o cubo';say('Este celular perdeu contato com ele. Se o cubo mostrar "Conectado!", deu certo.')};
+scan()
+</script></html>

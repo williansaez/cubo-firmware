@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar no cubo</title>
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;background:#000;color:#eee;font:17px/1.45 system-ui;display:grid;place-content:center;grid-template-columns:min(21rem,100%);padding:1.5rem}
+h1{font-size:1.5rem;margin:.8rem 0 1.2rem}label{display:block}
+input,button{font:inherit;border-radius:10px;width:100%;box-sizing:border-box;padding:.8rem 1rem}
+input{background:#1c1c1e;color:#fff;border:1px solid #555;margin:.3rem 0 .8rem}button{border:0;background:#5fe37a;color:#000;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+.see{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}.see input{width:auto;margin:0;accent-color:#5fe37a}
+p{min-height:1.5em;color:#ffad5c;margin:.8rem 0 0}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<svg class="logo" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path fill="#5fe37a" fill-opacity=".28" stroke="#5fe37a" d="M6 40 16 8h28L34 40z"/><path d="M6 16h28v24H6zM6 16 16 8h28L34 16M44 8v24L34 40"/><path stroke-opacity=".45" d="M16 8v24h28M16 32 6 40"/></svg>
+<h1>Entrar no cubo</h1>
+<form id="f"><input name="username" value="cubo" autocomplete="username" hidden><label>Senha<input id="p" type="password" autocomplete="current-password" required autofocus aria-describedby="m"></label>
+<label class="see"><input id="s" type="checkbox">Mostrar senha</label><button id="b">Entrar</button></form><p id="m" role="alert"></p>
+<script>
+const $=i=>document.getElementById(i);$('s').onchange=e=>$('p').type=e.target.checked?'text':'password';
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='';
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'X-Cubo':'1'},body:$('p').value});
+  if(r.ok){location.replace('/');return}
+  $('m').textContent=r.status===429?'Muitas tentativas. Espere 30 segundos e tente de novo.':'Senha incorreta.';$('p').select()}
+ catch(x){$('m').textContent='O cubo não respondeu. Confira se este aparelho está no mesmo Wi-Fi.'}
+ $('b').disabled=false}
+</script></html>
