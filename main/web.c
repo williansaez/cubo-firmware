@@ -305,12 +305,6 @@ static esp_err_t restart(httpd_req_t *r, const char *msg) {
 
 static esp_err_t reboot(httpd_req_t *r) { return denied(r) ? ESP_OK : restart(r, "Reiniciando"); }
 
-static esp_err_t next(httpd_req_t *r) {
-    if (denied(r)) return ESP_OK;
-    display_touch(2);
-    return httpd_resp_sendstr(r, "ok");
-}
-
 static esp_err_t update(httpd_req_t *r) {
     static char buf[4096];
     if (denied(r)) return ESP_OK;
@@ -414,7 +408,7 @@ static esp_err_t phone(httpd_req_t *r) {
 esp_err_t web_start(void) {
     static const httpd_uri_t pages[] = {
         {"/", HTTP_GET, home, NULL}, {"/api/login", HTTP_POST, login, NULL}, {"/api/logout", HTTP_POST, logout, NULL}, {"/api/state", HTTP_GET, state, NULL}, {"/api/scan", HTTP_GET, scan, NULL}, {"/api/progress", HTTP_GET, progress, NULL},
-        {"/api/set", HTTP_POST, set, NULL}, {"/api/wifi", HTTP_POST, wifi, NULL}, {"/api/key", HTTP_POST, key, NULL}, {"/next", HTTP_POST, next, NULL},
+        {"/api/set", HTTP_POST, set, NULL}, {"/api/wifi", HTTP_POST, wifi, NULL}, {"/api/key", HTTP_POST, key, NULL}, 
         {"/notify", HTTP_POST, notify, NULL}, {"/api/phone", HTTP_POST, phone, NULL}, {"/api/apps", HTTP_GET, apps, NULL}, {"/api/app", HTTP_POST, app, NULL}, {"/api/player", HTTP_POST, player, NULL}, {"/pair", HTTP_GET, pair, NULL}, {"/update", HTTP_POST, update, NULL}, {"/reboot", HTTP_POST, reboot, NULL}};
     httpd_handle_t s;
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();

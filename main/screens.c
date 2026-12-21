@@ -45,7 +45,7 @@ void screen_setup_join(const char *password, bool failed, int y0, int count, uin
     for (int r = 0; r < QR_SIZE; r++)
         for (int c = 0; c < QR_SIZE; c++)
             if (qr_rows[r] >> c & 1) box(LEFT + (c + 3) * DOT, TOP + (r + 3) * DOT, DOT, DOT, 0, AT);
-    text_center(&font_small, 120, TOP + SIDE + 4, 236, "Use a câmera ou a rede Cubo", SOFT, AT);
+    text_center(&font_small, 120, TOP + SIDE + 4, 236, "Câmera, ou rede Cubo", SOFT, AT);
     snprintf(s, sizeof s, "senha %s", password);
     text_center(&font_small, 120, TOP + SIDE + 25, 236, s, WHITE, AT);
 }

@@ -17,7 +17,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;margin:0}dt{color
 <label><input type="checkbox" id="noite">Modo noturno: escurece a tela</label>
 <div class="line"><label>Das<select id="de"></select></label><label>Às<select id="ate"></select></label></div>
 <label>Brilho à noite <output id="on"></output><input type="range" id="noite_brilho" min="1" max="100"></label>
-<label>Fuso horário<select id="fuso"></select></label><button class="s" id="next">Próxima tela</button></section>
+<label>Fuso horário<select id="fuso"></select></label></section>
 <section><h2>iPhone</h2><p class="h">Estado: <span id="iphone"></span>. Para ligar, segure o topo do cubo no aquário e, no iPhone, abra Ajustes, Bluetooth, Cubo. No aquário, um toque dá comida aos peixes e dois abrem os avisos.</p><label>Cada aviso fica na tela por<select id="tempo"><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="240">4 minutos</option><option value="0">Até eu tocar no cubo</option></select></label>
 <label><input type="checkbox" id="textos">Mostrar o texto dos avisos</label>
 <fieldset><legend>Apps que aparecem</legend><div id="apps"></div><p class="h" id="noapps">A lista se completa conforme os apps mandam avisos.</p></fieldset>
@@ -44,7 +44,6 @@ async function load(first){try{const r=await fetch('/api/state');if(r.status===4
  rows({'Endereço':s.ip,'Sinal':s.sinal+' dBm','Ligado há':(h?h+' h ':'')+m+' min','Memória livre':Math.round(s.memoria/1024)+' KB (mínimo '+Math.round(s.minima/1024)+' KB)','Quadros por segundo':s.quadros,'Tela':s.tela==='ESP_OK'?'sem erros':s.tela,'Versão':s.versao+(s.confirmado?'':' (em teste)')})}catch(e){$('sub').textContent='Sem resposta do cubo'}}
 let seen='';async function apps(){try{const t=await(await fetch('/api/apps')).text();if(t===seen)return;seen=t;
  $('apps').replaceChildren(...JSON.parse(t).sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!a.ativo;i.onchange=async()=>{if(!await post('/api/app',a.id+'\n'+ +i.checked))i.checked=!i.checked;seen=''};l.append(i,a.nome);return l}))}catch(e){}}
-$('next').onclick=()=>post('/next').then(k=>k&&say(''));
 $('forget').onclick=()=>post('/api/phone','esquecer').then(k=>k&&say('iPhone esquecido. No iPhone, remova o Cubo em Ajustes, Bluetooth.'));
 $('mlink').onclick=()=>post('/api/player','ligar').then(k=>k&&say('No Mac, abra o Música, clique em Cubo na barra lateral e digite o código que aparece no cubo.'));
 $('mforget').onclick=()=>post('/api/player','esquecer').then(k=>k&&say('Mac esquecido.'));
